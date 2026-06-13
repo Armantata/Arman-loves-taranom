@@ -1,0 +1,904 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>عشقم</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@200;300;400;600;700;900&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --hot:    #ff4da6;
+      --rose:   #ff75bf;
+      --blush:  #ffaad6;
+      --pale:   #ffd6ec;
+      --mist:   #fff0f7;
+      --white:  #ffffff;
+      --bg:     #fff0f7;
+      --text:   #3a0a22;
+      --sub:    #8a3060;
+      --glow:   rgba(255,77,166,0.45);
+      --glowSm: rgba(255,77,166,0.25);
+    }
+
+    html, body {
+      width: 100%; height: 100%;
+      font-family: 'Vazirmatn', sans-serif;
+      background: var(--bg);
+      overflow: hidden;
+      cursor: none;
+    }
+
+    /* ── CURSOR ── */
+    #cursor-dot {
+      position: fixed; pointer-events: none; z-index: 9999;
+      width: 10px; height: 10px;
+      background: var(--hot);
+      border-radius: 50%;
+      transform: translate(-50%,-50%);
+    }
+    #cursor-ring {
+      position: fixed; pointer-events: none; z-index: 9998;
+      width: 34px; height: 34px;
+      border: 1.5px solid var(--hot);
+      border-radius: 50%;
+      transform: translate(-50%,-50%);
+      transition: left .1s ease, top .1s ease, width .3s, height .3s, opacity .3s;
+      opacity: .6;
+    }
+
+    /* ── PAGES ── */
+    .page {
+      position: fixed; inset: 0;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      opacity: 0; pointer-events: none;
+      transition: opacity 1s ease;
+      overflow: hidden;
+    }
+    .page.active { opacity: 1; pointer-events: all; }
+
+    /* ── CANVAS PETALS (shared bg) ── */
+    #petal-canvas {
+      position: fixed; inset: 0; z-index: 0;
+      pointer-events: none;
+    }
+
+    /* ── PARTICLE TRAIL ── */
+    .trail-particle {
+      position: fixed; pointer-events: none; z-index: 9997;
+      border-radius: 50%;
+      animation: trailFade .6s ease-out forwards;
+    }
+    @keyframes trailFade {
+      from { opacity: .7; transform: scale(1); }
+      to   { opacity: 0; transform: scale(0); }
+    }
+
+    /* ════════════════════════════
+       PAGE 1 – WELCOME
+    ════════════════════════════ */
+    #page1 {
+      background:
+        radial-gradient(ellipse 80% 60% at 50% 40%, rgba(255,182,224,0.55) 0%, transparent 70%),
+        linear-gradient(160deg, #fff5fb 0%, #ffe8f5 50%, #ffd6ec 100%);
+    }
+
+    .p1-center {
+      position: relative; z-index: 2;
+      display: flex; flex-direction: column;
+      align-items: center; gap: 2.4rem;
+      animation: fadeUp 1.2s cubic-bezier(.16,1,.3,1) both;
+    }
+    @keyframes fadeUp {
+      from { opacity:0; transform: translateY(40px); }
+      to   { opacity:1; transform: translateY(0); }
+    }
+
+    /* SVG heart */
+    .hero-heart {
+      filter: drop-shadow(0 0 32px rgba(255,77,166,.5))
+              drop-shadow(0 0 80px rgba(255,77,166,.2));
+      animation: heartPulse 1.6s ease-in-out infinite;
+      cursor: pointer;
+    }
+    @keyframes heartPulse {
+      0%,100% { transform: scale(1); filter: drop-shadow(0 0 32px rgba(255,77,166,.5)); }
+      40%     { transform: scale(1.10); filter: drop-shadow(0 0 60px rgba(255,77,166,.7)); }
+      60%     { transform: scale(1.06); }
+    }
+
+    .p1-title {
+      font-size: clamp(1.9rem, 5vw, 3.4rem);
+      font-weight: 900;
+      color: var(--text);
+      letter-spacing: .01em;
+      text-align: center;
+      line-height: 1.35;
+    }
+    .p1-title span {
+      background: linear-gradient(135deg, var(--hot), #d4006e);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+
+    /* Glass CTA */
+    .btn-glass {
+      display: inline-flex; align-items: center; gap: .6rem;
+      padding: .95rem 2.8rem;
+      font-family: inherit; font-size: 1.05rem; font-weight: 700;
+      color: var(--white);
+      background: linear-gradient(135deg, var(--hot) 0%, #e8006a 100%);
+      border: none; border-radius: 60px; cursor: pointer;
+      box-shadow: 0 8px 32px rgba(255,77,166,.45), 0 2px 8px rgba(255,77,166,.25);
+      transition: transform .25s cubic-bezier(.34,1.56,.64,1), box-shadow .25s;
+      letter-spacing: .02em;
+    }
+    .btn-glass:hover {
+      transform: translateY(-3px) scale(1.04);
+      box-shadow: 0 16px 48px rgba(255,77,166,.55), 0 4px 16px rgba(255,77,166,.3);
+    }
+    .btn-glass:active { transform: scale(.97); }
+
+    /* Floating ring decorations */
+    .ring {
+      position: absolute; border-radius: 50%;
+      border: 1px solid rgba(255,77,166,.18);
+      animation: ringExpand linear infinite;
+      pointer-events: none;
+    }
+    @keyframes ringExpand {
+      0%   { transform: scale(.8); opacity: .5; }
+      100% { transform: scale(1.4); opacity: 0; }
+    }
+
+    /* ════════════════════════════
+       PAGE 2 – DO YOU LOVE ME
+    ════════════════════════════ */
+    #page2 {
+      background:
+        radial-gradient(ellipse 70% 55% at 38% 48%, rgba(255,160,210,0.4) 0%, transparent 68%),
+        linear-gradient(145deg, #fff8fc 0%, #ffe4f2 60%, #ffd0e8 100%);
+    }
+
+    .p2-center {
+      position: relative; z-index: 2;
+      display: flex; flex-direction: column;
+      align-items: center; gap: 2.8rem;
+      animation: fadeUp .9s ease both;
+    }
+
+    .p2-question {
+      font-size: clamp(1.8rem, 4.5vw, 3rem);
+      font-weight: 900; color: var(--text);
+      text-align: center; line-height: 1.3;
+    }
+
+    /* Heartbeat line under question */
+    .ecg-line {
+      width: 200px; height: 36px;
+    }
+    .ecg-path {
+      stroke-dasharray: 300;
+      stroke-dashoffset: 300;
+      animation: ecgDraw 2s ease-in-out infinite;
+    }
+    @keyframes ecgDraw {
+      0%   { stroke-dashoffset: 300; opacity: 1; }
+      70%  { stroke-dashoffset: 0;   opacity: 1; }
+      100% { stroke-dashoffset: 0;   opacity: 0; }
+    }
+
+    /* YES button */
+    .btn-yes {
+      padding: 1rem 3.2rem;
+      font-family: inherit; font-size: 1.2rem; font-weight: 900;
+      color: white;
+      background: linear-gradient(135deg, var(--hot), #c8005a);
+      border: none; border-radius: 60px; cursor: pointer;
+      box-shadow: 0 8px 36px rgba(255,77,166,.5);
+      transition: transform .25s cubic-bezier(.34,1.56,.64,1), box-shadow .25s;
+      letter-spacing: .03em;
+    }
+    .btn-yes:hover {
+      transform: translateY(-4px) scale(1.06);
+      box-shadow: 0 18px 52px rgba(255,77,166,.6);
+    }
+
+    /* Escape buttons */
+    .opt-escape {
+      position: fixed;
+      padding: .7rem 1.8rem;
+      font-family: inherit; font-size: .95rem; font-weight: 600;
+      background: rgba(255,255,255,.65);
+      backdrop-filter: blur(8px);
+      border: 1.5px solid rgba(255,77,166,.3);
+      color: var(--sub);
+      border-radius: 50px; cursor: default;
+      pointer-events: none; z-index: 100;
+      transition: left .6s cubic-bezier(.25,.46,.45,.94),
+                  top  .6s cubic-bezier(.25,.46,.45,.94);
+      box-shadow: 0 4px 20px rgba(255,77,166,.12);
+    }
+
+    /* ════════════════════════════
+       PAGE 3 – I LOVE YOU TOO
+    ════════════════════════════ */
+    #page3 {
+      background:
+        radial-gradient(ellipse 80% 60% at 60% 42%, rgba(255,170,214,0.45) 0%, transparent 65%),
+        linear-gradient(155deg, #fff5fb 0%, #ffe0f0 100%);
+    }
+
+    .p3-center {
+      position: relative; z-index: 2;
+      display: flex; flex-direction: column;
+      align-items: center; gap: 1.6rem;
+      text-align: center;
+    }
+
+    /* Burst hearts canvas */
+    #burst-canvas {
+      position: fixed; inset: 0; z-index: 1; pointer-events: none;
+    }
+
+    .p3-big {
+      font-size: clamp(2rem, 5.5vw, 3.6rem);
+      font-weight: 900; color: var(--text); line-height: 1.3;
+      animation: fadeUp .8s ease both;
+    }
+    .p3-big .accent {
+      background: linear-gradient(135deg, var(--hot), #d4006e);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .p3-sub {
+      font-size: 1.1rem; color: var(--sub); font-weight: 300;
+      animation: fadeUp .8s .15s ease both; opacity: 0;
+    }
+
+    /* ════════════════════════════
+       PAGE 4 – FLOWER COUNT
+    ════════════════════════════ */
+    #page4 {
+      background:
+        radial-gradient(ellipse 75% 55% at 45% 45%, rgba(255,150,205,0.35) 0%, transparent 65%),
+        linear-gradient(150deg, #fff8fc 0%, #ffdff0 100%);
+    }
+
+    .p4-center {
+      position: relative; z-index: 2;
+      display: flex; flex-direction: column;
+      align-items: center; gap: 1.6rem;
+    }
+
+    .p4-title {
+      font-size: clamp(1.3rem, 3.5vw, 2rem);
+      font-weight: 700; color: var(--text); text-align: center;
+      line-height: 1.5;
+    }
+    .p4-sub { font-size: .9rem; color: var(--sub); font-weight: 300; }
+
+    /* Number stepper */
+    .stepper {
+      display: flex; align-items: center; gap: 1.2rem;
+      background: rgba(255,255,255,.75);
+      backdrop-filter: blur(12px);
+      border: 1.5px solid rgba(255,77,166,.2);
+      border-radius: 60px;
+      padding: .6rem 1.4rem;
+      box-shadow: 0 4px 24px rgba(255,77,166,.12);
+    }
+    .stepper-btn {
+      width: 42px; height: 42px; border-radius: 50%;
+      font-size: 1.5rem; font-weight: 900;
+      border: none; cursor: pointer;
+      background: linear-gradient(135deg, var(--hot), #d4006e);
+      color: white;
+      box-shadow: 0 4px 14px rgba(255,77,166,.4);
+      transition: transform .2s cubic-bezier(.34,1.56,.64,1);
+      line-height: 1; display:flex; align-items:center; justify-content:center;
+    }
+    .stepper-btn:hover { transform: scale(1.18); }
+    .stepper-num {
+      font-size: 2.2rem; font-weight: 900;
+      min-width: 2.8rem; text-align: center;
+      color: var(--hot);
+      text-shadow: 0 0 20px rgba(255,77,166,.4);
+    }
+
+    /* Emoji display */
+    .emoji-stage {
+      display: flex; align-items: center; justify-content: center;
+      min-height: 160px;
+    }
+    .emoji-big {
+      font-size: 8rem;
+      line-height: 1;
+      animation: emojiBounce .5s cubic-bezier(.34,1.56,.64,1) both;
+      filter: drop-shadow(0 8px 24px rgba(255,77,166,.3));
+      user-select: none;
+    }
+    @keyframes emojiBounce {
+      from { transform: scale(0) rotate(-15deg); opacity:0; }
+      to   { transform: scale(1) rotate(0deg);   opacity:1; }
+    }
+
+    .emoji-caption {
+      font-size: 1rem; font-weight: 600;
+      color: var(--sub); margin-top: .4rem; text-align: center;
+      min-height: 1.4rem;
+      animation: fadeUp .4s ease both;
+    }
+
+    /* ════════════════════════════
+       PAGE 5 – FINAL
+    ════════════════════════════ */
+    #page5 {
+      /* Photo bg – replace url() with your image path */
+      background-image: url('photo.jpg');
+      background-size: cover;
+      background-position: center;
+      overflow-y: auto;
+      align-items: flex-start;
+      justify-content: flex-start;
+    }
+
+    /* Blur + tint overlay */
+    #page5::before {
+      content: '';
+      position: fixed; inset: 0; z-index: 0;
+      backdrop-filter: blur(0px) saturate(1.3) brightness(.72);
+      background: rgba(255, 180, 220, 0.28);
+    }
+    /* Soft vignette */
+    #page5::after {
+      content: '';
+      position: fixed; inset: 0; z-index: 0;
+      background: radial-gradient(ellipse at center,
+        transparent 30%, rgba(180,0,80,0.22) 100%);
+      pointer-events: none;
+    }
+
+    .p5-inner {
+      position: relative; z-index: 2;
+      max-width: 680px; width: 92%;
+      display: flex; flex-direction: column;
+      align-items: center; gap: 2.2rem;
+      padding: 4rem 1.2rem 3rem;
+      margin: 0 auto;
+    }
+
+    /* Glass card */
+    .glass-card {
+      background: rgba(255,255,255,.18);
+      backdrop-filter: blur(20px) saturate(1.2);
+      border: 1px solid rgba(255,255,255,.45);
+      border-radius: 28px;
+      padding: 2.8rem 2.4rem;
+      box-shadow: 0 8px 48px rgba(180,0,80,.18), 0 2px 12px rgba(255,255,255,.12);
+      width: 100%;
+    }
+
+    .final-msg {
+      font-size: clamp(1rem, 2.4vw, 1.2rem);
+      color: rgba(255,255,255,.95);
+      line-height: 2.1; text-align: center; font-weight: 300;
+    }
+    .final-msg strong {
+      display: block; margin-top: 1.4rem;
+      font-size: clamp(1.2rem, 3vw, 1.5rem); font-weight: 900;
+      color: white;
+      text-shadow: 0 0 24px rgba(255,77,166,.8), 0 0 60px rgba(255,77,166,.4);
+    }
+
+    /* Floating hearts animation in final page */
+    .final-hearts-row {
+      display: flex; gap: 1.2rem;
+    }
+    .fh {
+      animation: fhFloat 3s ease-in-out infinite;
+    }
+    .fh:nth-child(2) { animation-delay: .4s; }
+    .fh:nth-child(3) { animation-delay: .8s; }
+    .fh:nth-child(4) { animation-delay: 1.2s; }
+    .fh:nth-child(5) { animation-delay: 1.6s; }
+    @keyframes fhFloat {
+      0%,100% { transform: translateY(0) scale(1); }
+      50%      { transform: translateY(-12px) scale(1.1); }
+    }
+
+    /* ── SHARED BUTTONS ── */
+    .btn-continue {
+      display: inline-flex; align-items: center; gap: .5rem;
+      padding: .95rem 2.6rem;
+      font-family: inherit; font-size: 1rem; font-weight: 700;
+      color: white;
+      background: linear-gradient(135deg, var(--hot) 0%, #c8005a 100%);
+      border: none; border-radius: 60px; cursor: pointer;
+      box-shadow: 0 8px 30px rgba(255,77,166,.45);
+      transition: transform .25s cubic-bezier(.34,1.56,.64,1), box-shadow .25s;
+      letter-spacing: .02em;
+    }
+    .btn-continue:hover {
+      transform: translateY(-3px) scale(1.05);
+      box-shadow: 0 16px 44px rgba(255,77,166,.55);
+    }
+
+    /* ── MUSIC ── */
+    #music-bar {
+      position: fixed; bottom: 1.4rem; left: 1.4rem; z-index: 600;
+      display: flex; align-items: center; gap: .8rem;
+      background: rgba(255,255,255,.55);
+      backdrop-filter: blur(16px);
+      border: 1px solid rgba(255,77,166,.25);
+      border-radius: 50px;
+      padding: .55rem 1.1rem;
+      box-shadow: 0 4px 24px rgba(255,77,166,.15);
+    }
+    .note-icon {
+      width: 22px; height: 22px;
+      animation: noteBounce 1.2s ease-in-out infinite alternate;
+    }
+    @keyframes noteBounce {
+      from { transform: translateY(0) rotate(-8deg); }
+      to   { transform: translateY(-4px) rotate(8deg); }
+    }
+    #music-bar audio { width: 150px; height: 28px; }
+
+    /* ── TRANSITIONS ── */
+    .page-enter { animation: pageIn .9s cubic-bezier(.16,1,.3,1) both; }
+    @keyframes pageIn {
+      from { opacity:0; transform: scale(1.04); }
+      to   { opacity:1; transform: scale(1); }
+    }
+
+    @media (max-width:480px){
+      .p1-title { font-size: 1.7rem; }
+      .flower-stage { max-width: 320px; }
+      .glass-card { padding: 1.8rem 1.2rem; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Cursor -->
+<div id="cursor-dot"></div>
+<div id="cursor-ring"></div>
+
+<!-- Shared canvas for floating petals -->
+<canvas id="petal-canvas"></canvas>
+
+<!-- Burst canvas (page 3) -->
+<canvas id="burst-canvas" style="display:none;"></canvas>
+
+<!-- Music -->
+<div id="music-bar">
+  <svg class="note-icon" viewBox="0 0 24 24" fill="none">
+    <path d="M9 18V5l12-2v13" stroke="#ff4da6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="6" cy="18" r="3" stroke="#ff4da6" stroke-width="2"/>
+    <circle cx="18" cy="16" r="3" stroke="#ff4da6" stroke-width="2"/>
+  </svg>
+  <audio id="bg-audio" loop controls>
+    <source src="music.mp3" type="audio/mpeg">
+  </audio>
+</div>
+
+<!-- ══════════ PAGE 1 ══════════ -->
+<div class="page active" id="page1">
+  <!-- Decorative rings -->
+  <div class="ring" style="width:320px;height:320px;top:50%;left:50%;margin:-160px 0 0 -160px;animation-duration:6s;"></div>
+  <div class="ring" style="width:480px;height:480px;top:50%;left:50%;margin:-240px 0 0 -240px;animation-duration:8s;animation-delay:1s;"></div>
+
+  <div class="p1-center z2">
+    <!-- SVG Heart -->
+    <svg class="hero-heart" width="140" height="130" viewBox="0 0 140 130"
+         onclick="goTo(2)" style="cursor:pointer;">
+      <defs>
+        <radialGradient id="hg" cx="50%" cy="40%" r="60%">
+          <stop offset="0%"   stop-color="#ff85c2"/>
+          <stop offset="55%"  stop-color="#ff4da6"/>
+          <stop offset="100%" stop-color="#c8005a"/>
+        </radialGradient>
+        <filter id="hglow">
+          <feGaussianBlur stdDeviation="4" result="blur"/>
+          <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+        </filter>
+      </defs>
+      <path filter="url(#hglow)" fill="url(#hg)"
+        d="M70,118 C70,118 8,78 8,40 C8,20 22,6 40,6 C52,6 62,13 70,23
+           C78,13 88,6 100,6 C118,6 132,20 132,40 C132,78 70,118 70,118 Z"/>
+      <!-- subtle shine -->
+      <ellipse cx="50" cy="32" rx="18" ry="10" fill="rgba(255,255,255,0.28)" transform="rotate(-25 50 32)"/>
+    </svg>
+
+    <div class="p1-title">
+      سلام عشقم<br>
+      <span> خواستم بگم مرسی که هستی  </span>
+    </div>
+
+    <button class="btn-glass" onclick="goTo(2)">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+        <path d="M12 21C12 21 3 14 3 8a5 5 0 0 1 9-3 5 5 0 0 1 9 3c0 6-9 13-9 13z"
+              fill="rgba(255,255,255,0.8)"/>
+      </svg>
+      بزن بریم
+    </button>
+  </div>
+</div>
+
+<!-- ══════════ PAGE 2 ══════════ -->
+<div class="page" id="page2">
+  <div class="p2-center z2">
+    <!-- ECG heartbeat SVG -->
+    <svg class="ecg-line" viewBox="0 0 200 36">
+      <path class="ecg-path" fill="none" stroke="#ff4da6" stroke-width="2.5" stroke-linecap="round"
+        d="M0,18 L30,18 L38,18 L44,4 L50,32 L56,10 L62,18 L90,18 L100,18
+           L108,18 L114,4 L120,32 L126,10 L132,18 L160,18 L200,18"/>
+    </svg>
+
+    <div class="p2-question">دوستم داری؟</div>
+
+    <button class="btn-yes" onclick="goTo(3)">آره</button>
+  </div>
+
+  <button class="opt-escape" id="opt2">بستگی داره</button>
+  <button class="opt-escape" id="opt3">نه</button>
+</div>
+
+<!-- ══════════ PAGE 3 ══════════ -->
+<div class="page" id="page3">
+  <div class="p3-center z2">
+    <!-- Animated SVG hearts cluster -->
+    <svg width="180" height="90" viewBox="0 0 180 90" style="overflow:visible;">
+      <defs>
+        <radialGradient id="h1g" cx="50%" cy="40%" r="60%">
+          <stop offset="0%" stop-color="#ffb3d9"/>
+          <stop offset="100%" stop-color="#ff4da6"/>
+        </radialGradient>
+        <radialGradient id="h2g" cx="50%" cy="40%" r="60%">
+          <stop offset="0%" stop-color="#ff75bf"/>
+          <stop offset="100%" stop-color="#c8005a"/>
+        </radialGradient>
+      </defs>
+      <g transform="translate(90,45)">
+        <!-- left -->
+        <path fill="url(#h1g)" opacity=".7"
+          d="M-42,0 C-42,-14 -54,-22 -64,-14 C-74,-6 -74,8 -62,18 L-42,34 L-22,18 C-10,8 -10,-6 -20,-14 C-30,-22 -42,-14 -42,0Z"
+          style="animation:hBeat 1.8s 0.3s ease-in-out infinite;transform-origin:-42px 12px">
+          <animateTransform attributeName="transform" type="scale" values="0.9;1.05;0.9" dur="1.8s" begin="0.3s" repeatCount="indefinite" additive="sum"/>
+        </path>
+        <!-- right -->
+        <path fill="url(#h1g)" opacity=".7"
+          d="M42,0 C42,-14 30,-22 20,-14 C10,-6 10,8 22,18 L42,34 L62,18 C74,8 74,-6 64,-14 C54,-22 42,-14 42,0Z"
+          style="transform-origin:42px 12px">
+          <animateTransform attributeName="transform" type="scale" values="0.9;1.05;0.9" dur="1.8s" begin="0.6s" repeatCount="indefinite" additive="sum"/>
+        </path>
+        <!-- center big -->
+        <path fill="url(#h2g)"
+          d="M0,-10 C0,-26 -16,-36 -28,-26 C-40,-16 -40,2 -26,16 L0,38 L26,16 C40,2 40,-16 28,-26 C16,-36 0,-26 0,-10Z">
+          <animateTransform attributeName="transform" type="scale" values="1;1.12;1" dur="1.4s" repeatCount="indefinite" additive="sum"/>
+        </path>
+        <!-- shine -->
+        <ellipse cx="-8" cy="-14" rx="9" ry="5" fill="rgba(255,255,255,0.35)" transform="rotate(-30 -8 -14)"/>
+      </g>
+    </svg>
+
+    <div class="p3-big">
+      منم <span class="accent">عاشقتم</span><br>زندگیم
+    </div>
+    <div class="p3-sub">برای همیشه</div>
+
+    <button class="btn-continue" onclick="goTo(4)" style="margin-top:.6rem">ادامه</button>
+  </div>
+</div>
+
+<!-- ══════════ PAGE 4 ══════════ -->
+<div class="page" id="page4">
+  <div class="p4-center z2">
+    <div class="p4-title">
+      چقدر دوست داری منو؟
+      <br><span class="p4-sub">یه عدد از ۱ تا ۱۰ بده</span>
+    </div>
+
+    <div class="stepper">
+      <button class="stepper-btn" onclick="changeVal(-1)">−</button>
+      <div class="stepper-num" id="numDisplay">۱</div>
+      <button class="stepper-btn" onclick="changeVal(1)">+</button>
+    </div>
+
+    <div class="emoji-stage">
+      <div class="emoji-big" id="emojiDisplay">😭</div>
+    </div>
+    <div class="emoji-caption" id="emojiCaption"></div>
+
+    <button class="btn-continue" onclick="goTo(5)">بعدی</button>
+  </div>
+</div>
+
+<!-- ══════════ PAGE 5 ══════════ -->
+<div class="page" id="page5">
+  <div class="p5-inner">
+    <div class="glass-card">
+      <div class="final-msg">
+        مرسی که هستی عشق من<br>
+        با همه سختی‌هایی که داریم، یه روزی میشه منو تو کنار هم<br>
+        باهم بتونیم به چیزایی که دوست داریم برسیم<br><br>
+        بودن تو توی زندگیم برای من<br>
+        صرفاً وجود یه آدم دیگه نیست<br>
+        تو برام مهم‌ترین و با ارزش‌ترین چیزی هستی که می‌تونستم داشته باشم<br><br>
+        دلم میخواد کنارم بمونی<br>
+        باهم بتونیم زندگیمون رو بسازیم<br>
+        من به هیچ چیزی جز تو نمیتونم و نمیخوام فکر کنم
+        <strong>عاشقتم  </strong>
+      </div>
+    </div>
+
+    <div class="final-hearts-row">
+      <svg class="fh" width="38" height="35" viewBox="0 0 38 35"><path d="M19,32 C19,32 2,21 2,11 C2,5 6.5,1 11,1 C14.5,1 17.5,3 19,6 C20.5,3 23.5,1 27,1 C31.5,1 36,5 36,11 C36,21 19,32 19,32Z" fill="#ff4da6"/></svg>
+      <svg class="fh" width="28" height="26" viewBox="0 0 38 35"><path d="M19,32 C19,32 2,21 2,11 C2,5 6.5,1 11,1 C14.5,1 17.5,3 19,6 C20.5,3 23.5,1 27,1 C31.5,1 36,5 36,11 C36,21 19,32 19,32Z" fill="#ff85c2"/></svg>
+      <svg class="fh" width="44" height="41" viewBox="0 0 38 35"><path d="M19,32 C19,32 2,21 2,11 C2,5 6.5,1 11,1 C14.5,1 17.5,3 19,6 C20.5,3 23.5,1 27,1 C31.5,1 36,5 36,11 C36,21 19,32 19,32Z" fill="#ff4da6"/></svg>
+      <svg class="fh" width="28" height="26" viewBox="0 0 38 35"><path d="M19,32 C19,32 2,21 2,11 C2,5 6.5,1 11,1 C14.5,1 17.5,3 19,6 C20.5,3 23.5,1 27,1 C31.5,1 36,5 36,11 C36,21 19,32 19,32Z" fill="#ffaad6"/></svg>
+      <svg class="fh" width="34" height="31" viewBox="0 0 38 35"><path d="M19,32 C19,32 2,21 2,11 C2,5 6.5,1 11,1 C14.5,1 17.5,3 19,6 C20.5,3 23.5,1 27,1 C31.5,1 36,5 36,11 C36,21 19,32 19,32Z" fill="#ff4da6"/></svg>
+    </div>
+  </div>
+</div>
+
+<script>
+'use strict';
+
+/* ── CURSOR ── */
+const dot  = document.getElementById('cursor-dot');
+const ring = document.getElementById('cursor-ring');
+let mx=0,my=0;
+document.addEventListener('mousemove', e=>{
+  mx=e.clientX; my=e.clientY;
+  dot.style.left=mx+'px'; dot.style.top=my+'px';
+  ring.style.left=mx+'px'; ring.style.top=my+'px';
+  spawnTrail(mx,my);
+  checkEscapeProximity();
+});
+
+/* Mouse trail particles */
+let lastTrail=0;
+function spawnTrail(x,y){
+  const now=Date.now();
+  if(now-lastTrail<40) return;
+  lastTrail=now;
+  const p=document.createElement('div');
+  p.className='trail-particle';
+  const s=4+Math.random()*6;
+  p.style.cssText=`width:${s}px;height:${s}px;left:${x}px;top:${y}px;
+    background:radial-gradient(circle,#ff85c2,transparent);
+    transform:translate(-50%,-50%);animation-duration:${.4+Math.random()*.3}s;`;
+  document.body.appendChild(p);
+  setTimeout(()=>p.remove(),700);
+}
+
+/* Cursor ring hover effect */
+document.querySelectorAll('button,a').forEach(el=>{
+  el.addEventListener('mouseenter',()=>{
+    ring.style.width='50px'; ring.style.height='50px';
+    ring.style.opacity='.3';
+  });
+  el.addEventListener('mouseleave',()=>{
+    ring.style.width='34px'; ring.style.height='34px';
+    ring.style.opacity='.6';
+  });
+});
+
+/* ── CANVAS PETALS ── */
+const pc=document.getElementById('petal-canvas');
+const pctx=pc.getContext('2d');
+let petals=[];
+function resizeCanvas(){
+  pc.width=window.innerWidth; pc.height=window.innerHeight;
+}
+resizeCanvas();
+window.addEventListener('resize',resizeCanvas);
+
+function makePetal(){
+  return {
+    x: Math.random()*pc.width,
+    y: -20,
+    r: 4+Math.random()*7,
+    a: Math.random()*Math.PI*2,
+    da: (Math.random()-.5)*.03,
+    vx: (Math.random()-.5)*.6,
+    vy: .5+Math.random()*.8,
+    alpha: .6+Math.random()*.4,
+    color: `hsl(${320+Math.random()*40},${80+Math.random()*20}%,${70+Math.random()*20}%)`
+  };
+}
+for(let i=0;i<22;i++){
+  const p=makePetal(); p.y=Math.random()*window.innerHeight;
+  petals.push(p);
+}
+
+function drawPetals(){
+  pctx.clearRect(0,0,pc.width,pc.height);
+  petals.forEach(p=>{
+    pctx.save();
+    pctx.globalAlpha=p.alpha;
+    pctx.translate(p.x,p.y);
+    pctx.rotate(p.a);
+    pctx.beginPath();
+    pctx.ellipse(0,0,p.r,p.r*.55,0,0,Math.PI*2);
+    pctx.fillStyle=p.color;
+    pctx.fill();
+    pctx.restore();
+    p.x+=p.vx; p.y+=p.vy; p.a+=p.da;
+    if(p.y>pc.height+20) { Object.assign(p,makePetal()); p.x=Math.random()*pc.width; }
+  });
+  requestAnimationFrame(drawPetals);
+}
+drawPetals();
+
+/* ── BURST CANVAS (page 3) ── */
+const bc=document.getElementById('burst-canvas');
+const bctx=bc.getContext('2d');
+let burstParticles=[], burstActive=false;
+
+function resizeBurst(){
+  bc.width=window.innerWidth; bc.height=window.innerHeight;
+}
+resizeBurst();
+
+function startBurst(){
+  bc.style.display='block';
+  burstParticles=[];
+  burstActive=true;
+  const cx=bc.width/2, cy=bc.height/2;
+  for(let i=0;i<60;i++){
+    const a=Math.random()*Math.PI*2;
+    const spd=2+Math.random()*6;
+    burstParticles.push({
+      x:cx, y:cy,
+      vx:Math.cos(a)*spd, vy:Math.sin(a)*spd,
+      r:3+Math.random()*6,
+      alpha:1,
+      color:`hsl(${320+Math.random()*40},90%,${65+Math.random()*20}%)`
+    });
+  }
+  animBurst();
+}
+function animBurst(){
+  if(!burstActive) return;
+  bctx.clearRect(0,0,bc.width,bc.height);
+  let alive=false;
+  burstParticles.forEach(p=>{
+    if(p.alpha<=0) return;
+    alive=true;
+    bctx.save();
+    bctx.globalAlpha=p.alpha;
+    bctx.beginPath();
+    // draw tiny heart
+    bctx.translate(p.x,p.y);
+    bctx.scale(p.r/10,p.r/10);
+    bctx.moveTo(0,0);
+    bctx.bezierCurveTo(-5,-8,-12,-2,-8,4);
+    bctx.bezierCurveTo(-4,10,0,14,0,14);
+    bctx.bezierCurveTo(0,14,4,10,8,4);
+    bctx.bezierCurveTo(12,-2,5,-8,0,0);
+    bctx.fillStyle=p.color;
+    bctx.fill();
+    bctx.restore();
+    p.x+=p.vx; p.y+=p.vy;
+    p.vy+=.08; // gravity
+    p.alpha-=.015;
+  });
+  if(alive) requestAnimationFrame(animBurst);
+  else { bc.style.display='none'; burstActive=false; }
+}
+
+/* ── PAGE NAVIGATION ── */
+function goTo(n){
+  document.querySelectorAll('.page').forEach(p=>{
+    p.classList.remove('active');
+  });
+  const target=document.getElementById('page'+n);
+  target.classList.add('active');
+  target.classList.remove('page-enter');
+  void target.offsetWidth;
+  target.classList.add('page-enter');
+
+  const audio=document.getElementById('bg-audio');
+  if(audio.paused) audio.play().catch(()=>{});
+
+  if(n===2) initEscape();
+  if(n===3) startBurst();
+  if(n===4){ currentVal=1; renderEmoji(1); updateDisplay(); }
+}
+
+/* ── ESCAPE BUTTONS ── */
+const escPos={opt2:{x:0,y:0},opt3:{x:0,y:0}};
+const PROX=110;
+
+function initEscape(){
+  placeAt('opt2', window.innerWidth*.65, window.innerHeight*.58);
+  placeAt('opt3', window.innerWidth*.28, window.innerHeight*.65);
+}
+
+function placeAt(id,x,y){
+  const btn=document.getElementById(id);
+  const w=btn.offsetWidth||160, h=btn.offsetHeight||46;
+  x=Math.max(12,Math.min(window.innerWidth-w-12,x));
+  y=Math.max(12,Math.min(window.innerHeight-h-12,y));
+  btn.style.left=x+'px'; btn.style.top=y+'px';
+  escPos[id]={x,y,w,h};
+}
+
+function checkEscapeProximity(){
+  if(!document.getElementById('page2').classList.contains('active')) return;
+  ['opt2','opt3'].forEach(id=>{
+    const e=escPos[id];
+    if(!e||!e.w) return;
+    const cx=e.x+e.w/2, cy=e.y+e.h/2;
+    if(Math.hypot(mx-cx,my-cy)<PROX) flee(id);
+  });
+}
+
+function flee(id){
+  const e=escPos[id]||{w:160,h:46};
+  const otherId=id==='opt2'?'opt3':'opt2';
+  const o=escPos[otherId]||{x:-999,y:-999};
+  let bx,by,tries=0;
+  do{
+    bx=Math.random()*(window.innerWidth -(e.w||160)-24)+12;
+    by=Math.random()*(window.innerHeight-(e.h||46)-24)+12;
+    const distMouse=Math.hypot(mx-bx-(e.w||160)/2, my-by-(e.h||46)/2);
+    const distOther=Math.hypot(bx-o.x, by-o.y);
+    if(distMouse>200 && distOther>140) break;
+    tries++;
+  }while(tries<40);
+  placeAt(id,bx,by);
+}
+
+/* ── EMOJI RATING ── */
+const persNums=['۱','۲','۳','۴','۵','۶','۷','۸','۹','۱۰'];
+let currentVal=1;
+
+const emojiData=[
+  { emoji:'😭', label:'اینقدر؟ دلم شکست ...' },
+  { emoji:'😢', label:'باز یکم بهتره ولی ...' },
+  { emoji:'😥', label:'آخ ...' },
+  { emoji:"😪", label:'داره بهتر میشه' },
+  { emoji:'🥺', label:'اوووه ...' },
+  { emoji:'🙃', label:'داری به دلم میری' },
+  { emoji:'😃', label:'آره این بهتره!' },
+  { emoji:'🥰', label:'داری خوب میشی' },
+  { emoji:'😍', label:'اوووف عاشقمی؟' },
+  { emoji:'🤤', label:"، منم عاشقتم" },
+];
+
+function renderEmoji(n){
+  const data = emojiData[n-1];
+  const el = document.getElementById('emojiDisplay');
+  const cap = document.getElementById('emojiCaption');
+  // re-trigger animation
+  el.style.animation = 'none';
+  void el.offsetWidth;
+  el.style.animation = '';
+  el.textContent = data.emoji;
+  cap.style.animation = 'none';
+  void cap.offsetWidth;
+  cap.style.animation = '';
+  cap.textContent = data.label;
+}
+
+function updateDisplay(){
+  document.getElementById('numDisplay').textContent=persNums[currentVal-1];
+}
+
+function changeVal(d){
+  currentVal=Math.min(10,Math.max(1,currentVal+d));
+  updateDisplay();
+  renderEmoji(currentVal);
+}
+
+/* ── INIT ── */
+renderEmoji(1);
+updateDisplay();
+</script>
+</body>
+</html>
